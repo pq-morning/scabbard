@@ -69,5 +69,12 @@ compile_commands.json
 *~
 .DS_Store
 
-# Build
-build/
+# Scabbard binaries and KAT output
+genKAT*
+!genKAT*.c
+!genKAT*.h
+test_speed*
+!test_speed*.c
+!test_speed*.h
+bench_speed
+output/
