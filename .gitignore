@@ -78,3 +78,8 @@ test_speed*
 !test_speed*.h
 bench_speed
 output/
+test_avx*
+!test_avx*.c
+!test_avx*.h
+*.bin
+.pyshim/
