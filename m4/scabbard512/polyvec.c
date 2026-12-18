@@ -15,7 +15,7 @@
 
 #if !SCABBARD_HAVE_ASM_MUL
 static void polyvec_TC_evaluate_packed(
-    uint16_t b_weighted[SCABBARD_L][3][3][N_SM_16],
+    poly_tc b_weighted[SCABBARD_L],
     const uint8_t *b_packed)
 {
     size_t i, j;
@@ -26,7 +26,7 @@ static void polyvec_TC_evaluate_packed(
             b_i.coeffs[2 * j] = (uint16_t)(((b_packed[i * SCABBARD_S_POLYBYTES + j] & 0x0F) ^ 0x08) - 0x08);
             b_i.coeffs[2 * j + 1] = (uint16_t)(((b_packed[i * SCABBARD_S_POLYBYTES + j] >> 4) ^ 0x08) - 0x08);
         }
-        poly_TC_evaluate(b_weighted[i], b_i.coeffs);
+        poly_TC_evaluate(&b_weighted[i], b_i.coeffs);
     }
 }
 #endif
@@ -136,15 +136,15 @@ void matrix_vector_mul_tobytes(
     uint8_t extseed[SCABBARD_SYMBYTES + 2];
     uint8_t buf[SCABBARD_POLYBYTES];
     poly a_ij;
-    uint16_t s_weighted[SCABBARD_L][3][3][N_SM_16];
-    uint16_t a_weighted[3][3][N_SM_16];
-    uint16_t ab_acc[3][3][N_SM_16_RES];
+    poly_tc s_weighted[SCABBARD_L];
+    poly_tc a_weighted;
+    poly_tc_acc ab_acc;
 
     memcpy(extseed, seed, SCABBARD_SYMBYTES);
     polyvec_TC_evaluate_packed(s_weighted, s_packed);
 
     for (i = 0; i < SCABBARD_L; i++) {
-        memset(ab_acc, 0, sizeof(ab_acc));
+        memset(&ab_acc, 0, sizeof(ab_acc));
 
         for (j = 0; j < SCABBARD_L; j++) {
             extseed[SCABBARD_SYMBYTES + 0] = transpose ? (uint8_t)j : (uint8_t)i;
@@ -152,11 +152,11 @@ void matrix_vector_mul_tobytes(
             pseudoXOF(SCABBARD_POLYBYTES * 8, extseed, (SCABBARD_SYMBYTES + 2) * 8, buf);
             poly_modq_frombytes(&a_ij, buf);
 
-            poly_TC_evaluate(a_weighted, a_ij.coeffs);
-            poly_TC_pointwise_acc(ab_acc, a_weighted, s_weighted[j]);
+            poly_TC_evaluate(&a_weighted, a_ij.coeffs);
+            poly_TC_pointwise_acc(&ab_acc, &a_weighted, &s_weighted[j]);
         }
 
-        poly_TC_interpolate(a_ij.coeffs, ab_acc, SCABBARD_Q);
+        poly_TC_interpolate(a_ij.coeffs, &ab_acc, SCABBARD_Q);
         for (k = 0; k < SCABBARD_N; k++) {
             a_ij.coeffs[k] = (uint16_t)(((a_ij.coeffs[k] + rounding_const) & (uint16_t)SCABBARD_Q) >>
                                         (SCABBARD_EQ - SCABBARD_EP));
@@ -209,15 +209,15 @@ uint8_t matrix_vector_mul_tobytes_cmp(
     uint8_t buf[SCABBARD_POLYBYTES];
     uint8_t fail = 0;
     poly a_ij;
-    uint16_t s_weighted[SCABBARD_L][3][3][N_SM_16];
-    uint16_t a_weighted[3][3][N_SM_16];
-    uint16_t ab_acc[3][3][N_SM_16_RES];
+    poly_tc s_weighted[SCABBARD_L];
+    poly_tc a_weighted;
+    poly_tc_acc ab_acc;
 
     memcpy(extseed, seed, SCABBARD_SYMBYTES);
     polyvec_TC_evaluate_packed(s_weighted, s_packed);
 
     for (i = 0; i < SCABBARD_L; i++) {
-        memset(ab_acc, 0, sizeof(ab_acc));
+        memset(&ab_acc, 0, sizeof(ab_acc));
 
         for (j = 0; j < SCABBARD_L; j++) {
             extseed[SCABBARD_SYMBYTES + 0] = transpose ? (uint8_t)j : (uint8_t)i;
@@ -225,11 +225,11 @@ uint8_t matrix_vector_mul_tobytes_cmp(
             pseudoXOF(SCABBARD_POLYBYTES * 8, extseed, (SCABBARD_SYMBYTES + 2) * 8, buf);
             poly_modq_frombytes(&a_ij, buf);
 
-            poly_TC_evaluate(a_weighted, a_ij.coeffs);
-            poly_TC_pointwise_acc(ab_acc, a_weighted, s_weighted[j]);
+            poly_TC_evaluate(&a_weighted, a_ij.coeffs);
+            poly_TC_pointwise_acc(&ab_acc, &a_weighted, &s_weighted[j]);
         }
 
-        poly_TC_interpolate(a_ij.coeffs, ab_acc, SCABBARD_Q);
+        poly_TC_interpolate(a_ij.coeffs, &ab_acc, SCABBARD_Q);
         for (k = 0; k < SCABBARD_N; k++) {
             a_ij.coeffs[k] = (uint16_t)(((a_ij.coeffs[k] + rounding_const) & (uint16_t)SCABBARD_Q) >>
                                         (SCABBARD_EQ - SCABBARD_EP));
@@ -265,20 +265,20 @@ void inner_prod_packed(
 #else
     size_t i;
     poly a_i;
-    uint16_t s_weighted[SCABBARD_L][3][3][N_SM_16];
-    uint16_t a_weighted[3][3][N_SM_16];
-    uint16_t ab_acc[3][3][N_SM_16_RES];
+    poly_tc s_weighted[SCABBARD_L];
+    poly_tc a_weighted;
+    poly_tc_acc ab_acc;
 
     polyvec_TC_evaluate_packed(s_weighted, s_packed);
-    memset(ab_acc, 0, sizeof(ab_acc));
+    memset(&ab_acc, 0, sizeof(ab_acc));
 
     for (i = 0; i < SCABBARD_L; i++) {
         poly_modp_frombytes(&a_i, a_packed + i * SCABBARD_P_POLYBYTES);
-        poly_TC_evaluate(a_weighted, a_i.coeffs);
-        poly_TC_pointwise_acc(ab_acc, a_weighted, s_weighted[i]);
+        poly_TC_evaluate(&a_weighted, a_i.coeffs);
+        poly_TC_pointwise_acc(&ab_acc, &a_weighted, &s_weighted[i]);
     }
 
-    poly_TC_interpolate(r->coeffs, ab_acc, SCABBARD_P);
+    poly_TC_interpolate(r->coeffs, &ab_acc, SCABBARD_P);
 #endif
 }
 

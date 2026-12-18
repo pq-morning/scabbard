@@ -82,7 +82,7 @@ void polyvec_s_frombytes(
 /// @param[out] b_weighted Weighted polynomials
 /// @param[in] b Polynomials to be evaluated in different points
 void polyvec_TC_evaluate(
-    uint16_t b_weighted[SCABBARD_L][3][3][N_SM_16],
+    poly_tc b_weighted[SCABBARD_L],
     const polyvec *b);
 
 #endif

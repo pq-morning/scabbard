@@ -107,18 +107,28 @@ void poly_frommsg(
 #define N_SM_16 (N_SM >> 1)
 #define N_SM_16_RES (2 * N_SM_16 - 1)
 
+/// @brief Polynomial evaluated in the 3x3 Toom-Cook evaluation points
+typedef struct {
+    uint16_t coeffs[3][3][N_SM_16];
+} poly_tc;
+
+/// @brief Accumulated pointwise products in the 3x3 Toom-Cook evaluation points
+typedef struct {
+    uint16_t coeffs[3][3][N_SM_16_RES];
+} poly_tc_acc;
+
 void poly_TC_evaluate(
-  uint16_t b_weighted[3][3][N_SM_16],
+  poly_tc *b_weighted,
   const uint16_t *b);
 
 void poly_TC_pointwise_acc(
-  uint16_t acc[3][3][N_SM_16_RES],
-  const uint16_t a_weighted[3][3][N_SM_16],
-  const uint16_t b_weighted[3][3][N_SM_16]);
+  poly_tc_acc *acc,
+  const poly_tc *a_weighted,
+  const poly_tc *b_weighted);
 
 void poly_TC_interpolate(
   uint16_t *res,
-  const uint16_t acc[3][3][N_SM_16_RES],
+  const poly_tc_acc *acc,
   uint16_t mod_mask);
 
 void poly_TC_mul_64(

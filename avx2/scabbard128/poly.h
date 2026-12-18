@@ -93,11 +93,21 @@ void poly_frommsg(
 #define N_SM_RES (2*N_SM-1)
 #endif
 
+/// @brief Polynomial evaluated in the 3x3 Toom-Cook evaluation points
+typedef struct {
+    uint16_t coeffs[3][3][N_SM_16];
+} poly_tc;
+
+/// @brief Accumulated pointwise products in the 3x3 Toom-Cook evaluation points
+typedef struct {
+    uint16_t coeffs[3][3][N_SM_16_RES];
+} poly_tc_acc;
+
 /// @brief Toom-Cook Evaluation of a polynomials
 /// @param[out] b_weighted Weighted polynomial
 /// @param[in] b Polynomial to be evaluated in different points
 void poly_TC_evaluate(
-    uint16_t b_weighted[3][3][N_SM_16],
+    poly_tc *b_weighted,
     const poly *b);
 
 /// @brief Toom-Cook Pointwise Multiplication and Accumulation
@@ -105,15 +115,15 @@ void poly_TC_evaluate(
 /// @param[in] a_weighted Weighted polynomial a
 /// @param[in] b_weighted Weighted polynomial b
 void poly_TC_pointwise_acc(
-    uint16_t acc[3][3][N_SM_16_RES],
-    const uint16_t a_weighted[3][3][N_SM_16],
-    const uint16_t b_weighted[3][3][N_SM_16]);
+    poly_tc_acc *acc,
+    const poly_tc *a_weighted,
+    const poly_tc *b_weighted);
 
 /// @brief Toom-Cook Interpolation of a polynomial + reduction
 /// @param[out] r Interpolated polynomial
 /// @param[in] acc Accumulated result of pointwise multiplication in different points
 void poly_TC_interpolate(
     poly *r,
-    const uint16_t acc[3][3][N_SM_16_RES]);
+    const poly_tc_acc *acc);
 
 #endif

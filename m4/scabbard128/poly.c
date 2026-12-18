@@ -202,7 +202,7 @@ void poly_frommsg(
 /* Polynomial Multiplication */
 
 void poly_TC_evaluate(
-    uint16_t b_weighted[3][3][N_SM_16],
+    poly_tc *b_weighted,
     const uint16_t *b)
 {
     size_t i;
@@ -217,45 +217,45 @@ void poly_TC_evaluate(
     }
 
     for (i = 0; i < N_SM_16; i++) {
-        b_weighted[0][2][i] = bw0[i];
-        b_weighted[0][0][i] = bw0[i + N_SM_16];
-        b_weighted[0][1][i] = (uint16_t)(bw0[i] + bw0[i + N_SM_16]);
+        b_weighted->coeffs[0][2][i] = bw0[i];
+        b_weighted->coeffs[0][0][i] = bw0[i + N_SM_16];
+        b_weighted->coeffs[0][1][i] = (uint16_t)(bw0[i] + bw0[i + N_SM_16]);
 
-        b_weighted[1][2][i] = bw1[i];
-        b_weighted[1][0][i] = bw1[i + N_SM_16];
-        b_weighted[1][1][i] = (uint16_t)(bw1[i] + bw1[i + N_SM_16]);
+        b_weighted->coeffs[1][2][i] = bw1[i];
+        b_weighted->coeffs[1][0][i] = bw1[i + N_SM_16];
+        b_weighted->coeffs[1][1][i] = (uint16_t)(bw1[i] + bw1[i + N_SM_16]);
 
-        b_weighted[2][2][i] = bw2[i];
-        b_weighted[2][0][i] = bw2[i + N_SM_16];
-        b_weighted[2][1][i] = (uint16_t)(bw2[i] + bw2[i + N_SM_16]);
+        b_weighted->coeffs[2][2][i] = bw2[i];
+        b_weighted->coeffs[2][0][i] = bw2[i + N_SM_16];
+        b_weighted->coeffs[2][1][i] = (uint16_t)(bw2[i] + bw2[i + N_SM_16]);
     }
 }
 
 void poly_TC_pointwise_acc(
-    uint16_t acc[3][3][N_SM_16_RES],
-    const uint16_t a_weighted[3][3][N_SM_16],
-    const uint16_t b_weighted[3][3][N_SM_16])
+    poly_tc_acc *acc,
+    const poly_tc *a_weighted,
+    const poly_tc *b_weighted)
 {
     size_t i, j;
 
     for (i = 0; i < N_SM_16; i++) {
         for (j = 0; j < N_SM_16; j++) {
-            acc[0][0][i + j] = (uint16_t)(acc[0][0][i + j] + a_weighted[0][0][i] * b_weighted[0][0][j]);
-            acc[0][1][i + j] = (uint16_t)(acc[0][1][i + j] + a_weighted[0][1][i] * b_weighted[0][1][j]);
-            acc[0][2][i + j] = (uint16_t)(acc[0][2][i + j] + a_weighted[0][2][i] * b_weighted[0][2][j]);
-            acc[1][0][i + j] = (uint16_t)(acc[1][0][i + j] + a_weighted[1][0][i] * b_weighted[1][0][j]);
-            acc[1][1][i + j] = (uint16_t)(acc[1][1][i + j] + a_weighted[1][1][i] * b_weighted[1][1][j]);
-            acc[1][2][i + j] = (uint16_t)(acc[1][2][i + j] + a_weighted[1][2][i] * b_weighted[1][2][j]);
-            acc[2][0][i + j] = (uint16_t)(acc[2][0][i + j] + a_weighted[2][0][i] * b_weighted[2][0][j]);
-            acc[2][1][i + j] = (uint16_t)(acc[2][1][i + j] + a_weighted[2][1][i] * b_weighted[2][1][j]);
-            acc[2][2][i + j] = (uint16_t)(acc[2][2][i + j] + a_weighted[2][2][i] * b_weighted[2][2][j]);
+            acc->coeffs[0][0][i + j] = (uint16_t)(acc->coeffs[0][0][i + j] + a_weighted->coeffs[0][0][i] * b_weighted->coeffs[0][0][j]);
+            acc->coeffs[0][1][i + j] = (uint16_t)(acc->coeffs[0][1][i + j] + a_weighted->coeffs[0][1][i] * b_weighted->coeffs[0][1][j]);
+            acc->coeffs[0][2][i + j] = (uint16_t)(acc->coeffs[0][2][i + j] + a_weighted->coeffs[0][2][i] * b_weighted->coeffs[0][2][j]);
+            acc->coeffs[1][0][i + j] = (uint16_t)(acc->coeffs[1][0][i + j] + a_weighted->coeffs[1][0][i] * b_weighted->coeffs[1][0][j]);
+            acc->coeffs[1][1][i + j] = (uint16_t)(acc->coeffs[1][1][i + j] + a_weighted->coeffs[1][1][i] * b_weighted->coeffs[1][1][j]);
+            acc->coeffs[1][2][i + j] = (uint16_t)(acc->coeffs[1][2][i + j] + a_weighted->coeffs[1][2][i] * b_weighted->coeffs[1][2][j]);
+            acc->coeffs[2][0][i + j] = (uint16_t)(acc->coeffs[2][0][i + j] + a_weighted->coeffs[2][0][i] * b_weighted->coeffs[2][0][j]);
+            acc->coeffs[2][1][i + j] = (uint16_t)(acc->coeffs[2][1][i + j] + a_weighted->coeffs[2][1][i] * b_weighted->coeffs[2][1][j]);
+            acc->coeffs[2][2][i + j] = (uint16_t)(acc->coeffs[2][2][i + j] + a_weighted->coeffs[2][2][i] * b_weighted->coeffs[2][2][j]);
         }
     }
 }
 
 void poly_TC_interpolate(
     uint16_t *res,
-    const uint16_t acc[3][3][N_SM_16_RES],
+    const poly_tc_acc *acc,
     uint16_t mod_mask)
 {
     size_t i;
@@ -264,21 +264,21 @@ void poly_TC_interpolate(
     uint16_t c[2 * SCABBARD_N] = {0};
 
     for (i = 0; i < N_SM_16_RES; i++) {
-        r0 = (uint16_t)(acc[0][1][i] - acc[0][0][i] - acc[0][2][i]);
-        r1 = (uint16_t)(acc[1][1][i] - acc[1][0][i] - acc[1][2][i]);
-        r2 = (uint16_t)(acc[2][1][i] - acc[2][0][i] - acc[2][2][i]);
+        r0 = (uint16_t)(acc->coeffs[0][1][i] - acc->coeffs[0][0][i] - acc->coeffs[0][2][i]);
+        r1 = (uint16_t)(acc->coeffs[1][1][i] - acc->coeffs[1][0][i] - acc->coeffs[1][2][i]);
+        r2 = (uint16_t)(acc->coeffs[2][1][i] - acc->coeffs[2][0][i] - acc->coeffs[2][2][i]);
 
-        w0[i] = (uint16_t)(w0[i] + acc[0][2][i]);
-        w1[i] = (uint16_t)(w1[i] + acc[1][2][i]);
-        w2[i] = (uint16_t)(w2[i] + acc[2][2][i]);
+        w0[i] = (uint16_t)(w0[i] + acc->coeffs[0][2][i]);
+        w1[i] = (uint16_t)(w1[i] + acc->coeffs[1][2][i]);
+        w2[i] = (uint16_t)(w2[i] + acc->coeffs[2][2][i]);
 
         w0[i + N_SM_16] = (uint16_t)(w0[i + N_SM_16] + r0);
         w1[i + N_SM_16] = (uint16_t)(w1[i + N_SM_16] + r1);
         w2[i + N_SM_16] = (uint16_t)(w2[i + N_SM_16] + r2);
 
-        w0[i + N_SM] = (uint16_t)(w0[i + N_SM] + acc[0][0][i]);
-        w1[i + N_SM] = (uint16_t)(w1[i + N_SM] + acc[1][0][i]);
-        w2[i + N_SM] = (uint16_t)(w2[i + N_SM] + acc[2][0][i]);
+        w0[i + N_SM] = (uint16_t)(w0[i + N_SM] + acc->coeffs[0][0][i]);
+        w1[i + N_SM] = (uint16_t)(w1[i + N_SM] + acc->coeffs[1][0][i]);
+        w2[i + N_SM] = (uint16_t)(w2[i + N_SM] + acc->coeffs[2][0][i]);
     }
 
     for (i = 0; i < N_SM_RES; i++) {
@@ -303,13 +303,13 @@ void poly_TC_mul_64(
     uint16_t *res,
     uint16_t mod_mask)
 {
-    uint16_t a_weighted[3][3][N_SM_16];
-    uint16_t b_weighted[3][3][N_SM_16];
-    uint16_t acc[3][3][N_SM_16_RES];
+    poly_tc a_weighted;
+    poly_tc b_weighted;
+    poly_tc_acc acc;
 
-    poly_TC_evaluate(a_weighted, a);
-    poly_TC_evaluate(b_weighted, b);
-    memset(acc, 0, sizeof(acc));
-    poly_TC_pointwise_acc(acc, a_weighted, b_weighted);
-    poly_TC_interpolate(res, acc, mod_mask);
+    poly_TC_evaluate(&a_weighted, a);
+    poly_TC_evaluate(&b_weighted, b);
+    memset(&acc, 0, sizeof(acc));
+    poly_TC_pointwise_acc(&acc, &a_weighted, &b_weighted);
+    poly_TC_interpolate(res, &acc, mod_mask);
 }

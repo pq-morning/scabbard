@@ -58,24 +58,24 @@ void matrix_vector_mul(
 {
     size_t i, j;
 
-    uint16_t b_weighted[SCABBARD_L][3][3][N_SM_16];
-    uint16_t a_weighted[3][3][N_SM_16];
-    uint16_t ab_acc[3][3][N_SM_16_RES];
+    poly_tc b_weighted[SCABBARD_L];
+    poly_tc a_weighted;
+    poly_tc_acc ab_acc;
 
     polyvec_TC_evaluate(b_weighted, b);
     for (i = 0; i < SCABBARD_L; i++) {
-        memset(ab_acc, 0, sizeof(ab_acc));
+        memset(&ab_acc, 0, sizeof(ab_acc));
 
         for (j = 0; j < SCABBARD_L; j++) {
             if (transpose == 1) {
-                poly_TC_evaluate(a_weighted, &a[j].vec[i]);
+                poly_TC_evaluate(&a_weighted, &a[j].vec[i]);
             } else {
-                poly_TC_evaluate(a_weighted, &a[i].vec[j]);
+                poly_TC_evaluate(&a_weighted, &a[i].vec[j]);
             }
-            poly_TC_pointwise_acc(ab_acc, a_weighted, b_weighted[j]);
+            poly_TC_pointwise_acc(&ab_acc, &a_weighted, &b_weighted[j]);
 
             if (j == SCABBARD_L - 1) {
-                poly_TC_interpolate(&r->vec[i], ab_acc);
+                poly_TC_interpolate(&r->vec[i], &ab_acc);
             }
         }
     }
@@ -88,17 +88,17 @@ void inner_prod(
 {
     size_t i;
 
-    uint16_t b_weighted[SCABBARD_L][3][3][N_SM_16];
-    uint16_t a_weighted[3][3][N_SM_16];
-    uint16_t ab_acc[3][3][N_SM_16_RES] = {0};
+    poly_tc b_weighted[SCABBARD_L];
+    poly_tc a_weighted;
+    poly_tc_acc ab_acc = {0};
 
     polyvec_TC_evaluate(b_weighted, b);
     for (i = 0; i < SCABBARD_L; i++) {
-        poly_TC_evaluate(a_weighted, &a->vec[i]);
-        poly_TC_pointwise_acc(ab_acc, a_weighted, b_weighted[i]);
+        poly_TC_evaluate(&a_weighted, &a->vec[i]);
+        poly_TC_pointwise_acc(&ab_acc, &a_weighted, &b_weighted[i]);
 
         if (i == SCABBARD_L - 1) {
-            poly_TC_interpolate(r, ab_acc);
+            poly_TC_interpolate(r, &ab_acc);
         }
     }
 }
@@ -148,17 +148,17 @@ void polyvec_s_frombytes(
 }
 
 void polyvec_TC_evaluate(
-    uint16_t b_weighted[SCABBARD_L][3][3][N_SM_16],
+    poly_tc b_weighted[SCABBARD_L],
     const polyvec *b)
 {
-    poly_TC_evaluate(b_weighted[0], &b->vec[0]);
-    poly_TC_evaluate(b_weighted[1], &b->vec[1]);
-    poly_TC_evaluate(b_weighted[2], &b->vec[2]);
-    poly_TC_evaluate(b_weighted[3], &b->vec[3]);
-    poly_TC_evaluate(b_weighted[4], &b->vec[4]);
-    poly_TC_evaluate(b_weighted[5], &b->vec[5]);
-    poly_TC_evaluate(b_weighted[6], &b->vec[6]);
-    poly_TC_evaluate(b_weighted[7], &b->vec[7]);
-    poly_TC_evaluate(b_weighted[8], &b->vec[8]);
+    poly_TC_evaluate(&b_weighted[0], &b->vec[0]);
+    poly_TC_evaluate(&b_weighted[1], &b->vec[1]);
+    poly_TC_evaluate(&b_weighted[2], &b->vec[2]);
+    poly_TC_evaluate(&b_weighted[3], &b->vec[3]);
+    poly_TC_evaluate(&b_weighted[4], &b->vec[4]);
+    poly_TC_evaluate(&b_weighted[5], &b->vec[5]);
+    poly_TC_evaluate(&b_weighted[6], &b->vec[6]);
+    poly_TC_evaluate(&b_weighted[7], &b->vec[7]);
+    poly_TC_evaluate(&b_weighted[8], &b->vec[8]);
     
 }

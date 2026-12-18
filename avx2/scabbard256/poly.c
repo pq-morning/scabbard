@@ -161,7 +161,7 @@ void poly_frommsg(
 /* Polynomial Multiplication */
 
 void poly_TC_evaluate(
-    uint16_t b_weighted[3][3][N_SM_16],
+    poly_tc *b_weighted,
     const poly *b)
 {
     ALIGN16 const uint16_t *B0 = b->coeffs;
@@ -180,17 +180,17 @@ void poly_TC_evaluate(
     __m256i v_bw1_mid  = _mm256_add_epi16(v_bw1_low, v_bw1_high);
     __m256i v_bw2_mid  = _mm256_add_epi16(v_bw2_low, v_bw2_high);
 
-    _mm256_storeu_si256((__m256i*)&b_weighted[0][2][0], v_bw0_low);
-    _mm256_storeu_si256((__m256i*)&b_weighted[0][0][0], v_bw0_high);
-    _mm256_storeu_si256((__m256i*)&b_weighted[0][1][0], v_bw0_mid);
+    _mm256_storeu_si256((__m256i*)&b_weighted->coeffs[0][2][0], v_bw0_low);
+    _mm256_storeu_si256((__m256i*)&b_weighted->coeffs[0][0][0], v_bw0_high);
+    _mm256_storeu_si256((__m256i*)&b_weighted->coeffs[0][1][0], v_bw0_mid);
 
-    _mm256_storeu_si256((__m256i*)&b_weighted[1][2][0], v_bw1_low);
-    _mm256_storeu_si256((__m256i*)&b_weighted[1][0][0], v_bw1_high);
-    _mm256_storeu_si256((__m256i*)&b_weighted[1][1][0], v_bw1_mid);
+    _mm256_storeu_si256((__m256i*)&b_weighted->coeffs[1][2][0], v_bw1_low);
+    _mm256_storeu_si256((__m256i*)&b_weighted->coeffs[1][0][0], v_bw1_high);
+    _mm256_storeu_si256((__m256i*)&b_weighted->coeffs[1][1][0], v_bw1_mid);
 
-    _mm256_storeu_si256((__m256i*)&b_weighted[2][2][0], v_bw2_low);
-    _mm256_storeu_si256((__m256i*)&b_weighted[2][0][0], v_bw2_high);
-    _mm256_storeu_si256((__m256i*)&b_weighted[2][1][0], v_bw2_mid);
+    _mm256_storeu_si256((__m256i*)&b_weighted->coeffs[2][2][0], v_bw2_low);
+    _mm256_storeu_si256((__m256i*)&b_weighted->coeffs[2][0][0], v_bw2_high);
+    _mm256_storeu_si256((__m256i*)&b_weighted->coeffs[2][1][0], v_bw2_mid);
 
     
     v_bw2_low  = _mm256_loadu_si256((const __m256i*)&B0[16]);
@@ -206,100 +206,100 @@ void poly_TC_evaluate(
     v_bw1_mid  = _mm256_add_epi16(v_bw1_low, v_bw1_high);
     v_bw2_mid  = _mm256_add_epi16(v_bw2_low, v_bw2_high);
 
-    _mm256_storeu_si256((__m256i*)&b_weighted[0][2][16], v_bw0_low);
-    _mm256_storeu_si256((__m256i*)&b_weighted[0][0][16], v_bw0_high);
-    _mm256_storeu_si256((__m256i*)&b_weighted[0][1][16], v_bw0_mid);
+    _mm256_storeu_si256((__m256i*)&b_weighted->coeffs[0][2][16], v_bw0_low);
+    _mm256_storeu_si256((__m256i*)&b_weighted->coeffs[0][0][16], v_bw0_high);
+    _mm256_storeu_si256((__m256i*)&b_weighted->coeffs[0][1][16], v_bw0_mid);
 
-    _mm256_storeu_si256((__m256i*)&b_weighted[1][2][16], v_bw1_low);
-    _mm256_storeu_si256((__m256i*)&b_weighted[1][0][16], v_bw1_high);
-    _mm256_storeu_si256((__m256i*)&b_weighted[1][1][16], v_bw1_mid);
+    _mm256_storeu_si256((__m256i*)&b_weighted->coeffs[1][2][16], v_bw1_low);
+    _mm256_storeu_si256((__m256i*)&b_weighted->coeffs[1][0][16], v_bw1_high);
+    _mm256_storeu_si256((__m256i*)&b_weighted->coeffs[1][1][16], v_bw1_mid);
 
-    _mm256_storeu_si256((__m256i*)&b_weighted[2][2][16], v_bw2_low);
-    _mm256_storeu_si256((__m256i*)&b_weighted[2][0][16], v_bw2_high);
-    _mm256_storeu_si256((__m256i*)&b_weighted[2][1][16], v_bw2_mid);
+    _mm256_storeu_si256((__m256i*)&b_weighted->coeffs[2][2][16], v_bw2_low);
+    _mm256_storeu_si256((__m256i*)&b_weighted->coeffs[2][0][16], v_bw2_high);
+    _mm256_storeu_si256((__m256i*)&b_weighted->coeffs[2][1][16], v_bw2_mid);
 }
 
 void poly_TC_pointwise_acc(
-    uint16_t acc[3][3][N_SM_16_RES],
-    const uint16_t a_weighted[3][3][N_SM_16],
-    const uint16_t b_weighted[3][3][N_SM_16])
+    poly_tc_acc *acc,
+    const poly_tc *a_weighted,
+    const poly_tc *b_weighted)
 {
     size_t i, j;
 
     for (i = 0; i < N_SM_16; i++) {
             for(j = 0; j < N_SM_16; j=j+16){
-        __m256i a_00 = _mm256_set1_epi16(a_weighted[0][0][i]);
-        __m256i a_01 = _mm256_set1_epi16(a_weighted[0][1][i]);
-        __m256i a_02 = _mm256_set1_epi16(a_weighted[0][2][i]);
+        __m256i a_00 = _mm256_set1_epi16(a_weighted->coeffs[0][0][i]);
+        __m256i a_01 = _mm256_set1_epi16(a_weighted->coeffs[0][1][i]);
+        __m256i a_02 = _mm256_set1_epi16(a_weighted->coeffs[0][2][i]);
 
-        __m256i a_10 = _mm256_set1_epi16(a_weighted[1][0][i]);
-        __m256i a_11 = _mm256_set1_epi16(a_weighted[1][1][i]);
-        __m256i a_12 = _mm256_set1_epi16(a_weighted[1][2][i]);
+        __m256i a_10 = _mm256_set1_epi16(a_weighted->coeffs[1][0][i]);
+        __m256i a_11 = _mm256_set1_epi16(a_weighted->coeffs[1][1][i]);
+        __m256i a_12 = _mm256_set1_epi16(a_weighted->coeffs[1][2][i]);
 
-        __m256i a_20 = _mm256_set1_epi16(a_weighted[2][0][i]);
-        __m256i a_21 = _mm256_set1_epi16(a_weighted[2][1][i]);
-        __m256i a_22 = _mm256_set1_epi16(a_weighted[2][2][i]);
+        __m256i a_20 = _mm256_set1_epi16(a_weighted->coeffs[2][0][i]);
+        __m256i a_21 = _mm256_set1_epi16(a_weighted->coeffs[2][1][i]);
+        __m256i a_22 = _mm256_set1_epi16(a_weighted->coeffs[2][2][i]);
 
-        __m256i b_00   = _mm256_loadu_si256((const __m256i*)&b_weighted[0][0][j]);
-        __m256i acc_00 = _mm256_loadu_si256((const __m256i*)&acc[0][0][i+j]);
+        __m256i b_00   = _mm256_loadu_si256((const __m256i*)&b_weighted->coeffs[0][0][j]);
+        __m256i acc_00 = _mm256_loadu_si256((const __m256i*)&acc->coeffs[0][0][i+j]);
         __m256i prod_00 = _mm256_mullo_epi16(a_00, b_00);
         acc_00 = _mm256_add_epi16(acc_00, prod_00);
-        _mm256_storeu_si256((__m256i*)&acc[0][0][i+j], acc_00);
+        _mm256_storeu_si256((__m256i*)&acc->coeffs[0][0][i+j], acc_00);
 
-        __m256i b_01   = _mm256_loadu_si256((const __m256i*)&b_weighted[0][1][j]);
-        __m256i acc_01 = _mm256_loadu_si256((const __m256i*)&acc[0][1][i+j]);
+        __m256i b_01   = _mm256_loadu_si256((const __m256i*)&b_weighted->coeffs[0][1][j]);
+        __m256i acc_01 = _mm256_loadu_si256((const __m256i*)&acc->coeffs[0][1][i+j]);
         __m256i prod_01 = _mm256_mullo_epi16(a_01, b_01);
         acc_01 = _mm256_add_epi16(acc_01, prod_01);
-        _mm256_storeu_si256((__m256i*)&acc[0][1][i+j], acc_01);
+        _mm256_storeu_si256((__m256i*)&acc->coeffs[0][1][i+j], acc_01);
 
-        __m256i b_02   = _mm256_loadu_si256((const __m256i*)&b_weighted[0][2][j]);
-        __m256i acc_02 = _mm256_loadu_si256((const __m256i*)&acc[0][2][i+j]);
+        __m256i b_02   = _mm256_loadu_si256((const __m256i*)&b_weighted->coeffs[0][2][j]);
+        __m256i acc_02 = _mm256_loadu_si256((const __m256i*)&acc->coeffs[0][2][i+j]);
         __m256i prod_02 = _mm256_mullo_epi16(a_02, b_02);
         acc_02 = _mm256_add_epi16(acc_02, prod_02);
-        _mm256_storeu_si256((__m256i*)&acc[0][2][i+j], acc_02);
+        _mm256_storeu_si256((__m256i*)&acc->coeffs[0][2][i+j], acc_02);
 
-        __m256i b_10   = _mm256_loadu_si256((const __m256i*)&b_weighted[1][0][j]);
-        __m256i acc_10 = _mm256_loadu_si256((const __m256i*)&acc[1][0][i+j]);
+        __m256i b_10   = _mm256_loadu_si256((const __m256i*)&b_weighted->coeffs[1][0][j]);
+        __m256i acc_10 = _mm256_loadu_si256((const __m256i*)&acc->coeffs[1][0][i+j]);
         __m256i prod_10 = _mm256_mullo_epi16(a_10, b_10);
         acc_10 = _mm256_add_epi16(acc_10, prod_10);
-        _mm256_storeu_si256((__m256i*)&acc[1][0][i+j], acc_10);
+        _mm256_storeu_si256((__m256i*)&acc->coeffs[1][0][i+j], acc_10);
 
-        __m256i b_11   = _mm256_loadu_si256((const __m256i*)&b_weighted[1][1][j]);
-        __m256i acc_11 = _mm256_loadu_si256((const __m256i*)&acc[1][1][i+j]);
+        __m256i b_11   = _mm256_loadu_si256((const __m256i*)&b_weighted->coeffs[1][1][j]);
+        __m256i acc_11 = _mm256_loadu_si256((const __m256i*)&acc->coeffs[1][1][i+j]);
         __m256i prod_11 = _mm256_mullo_epi16(a_11, b_11);
         acc_11 = _mm256_add_epi16(acc_11, prod_11);
-        _mm256_storeu_si256((__m256i*)&acc[1][1][i+j], acc_11);
+        _mm256_storeu_si256((__m256i*)&acc->coeffs[1][1][i+j], acc_11);
 
-        __m256i b_12   = _mm256_loadu_si256((const __m256i*)&b_weighted[1][2][j]);
-        __m256i acc_12 = _mm256_loadu_si256((const __m256i*)&acc[1][2][i+j]);
+        __m256i b_12   = _mm256_loadu_si256((const __m256i*)&b_weighted->coeffs[1][2][j]);
+        __m256i acc_12 = _mm256_loadu_si256((const __m256i*)&acc->coeffs[1][2][i+j]);
         __m256i prod_12 = _mm256_mullo_epi16(a_12, b_12);
         acc_12 = _mm256_add_epi16(acc_12, prod_12);
-        _mm256_storeu_si256((__m256i*)&acc[1][2][i+j], acc_12);
+        _mm256_storeu_si256((__m256i*)&acc->coeffs[1][2][i+j], acc_12);
 
-        __m256i b_20   = _mm256_loadu_si256((const __m256i*)&b_weighted[2][0][j]);
-        __m256i acc_20 = _mm256_loadu_si256((const __m256i*)&acc[2][0][i+j]);
+        __m256i b_20   = _mm256_loadu_si256((const __m256i*)&b_weighted->coeffs[2][0][j]);
+        __m256i acc_20 = _mm256_loadu_si256((const __m256i*)&acc->coeffs[2][0][i+j]);
         __m256i prod_20 = _mm256_mullo_epi16(a_20, b_20);
         acc_20 = _mm256_add_epi16(acc_20, prod_20);
-        _mm256_storeu_si256((__m256i*)&acc[2][0][i+j], acc_20);
+        _mm256_storeu_si256((__m256i*)&acc->coeffs[2][0][i+j], acc_20);
 
-        __m256i b_21   = _mm256_loadu_si256((const __m256i*)&b_weighted[2][1][j]);
-        __m256i acc_21 = _mm256_loadu_si256((const __m256i*)&acc[2][1][i+j]);
+        __m256i b_21   = _mm256_loadu_si256((const __m256i*)&b_weighted->coeffs[2][1][j]);
+        __m256i acc_21 = _mm256_loadu_si256((const __m256i*)&acc->coeffs[2][1][i+j]);
         __m256i prod_21 = _mm256_mullo_epi16(a_21, b_21);
         acc_21 = _mm256_add_epi16(acc_21, prod_21);
-        _mm256_storeu_si256((__m256i*)&acc[2][1][i+j], acc_21);
+        _mm256_storeu_si256((__m256i*)&acc->coeffs[2][1][i+j], acc_21);
 
-        __m256i b_22   = _mm256_loadu_si256((const __m256i*)&b_weighted[2][2][j]);
-        __m256i acc_22 = _mm256_loadu_si256((const __m256i*)&acc[2][2][i+j]);
+        __m256i b_22   = _mm256_loadu_si256((const __m256i*)&b_weighted->coeffs[2][2][j]);
+        __m256i acc_22 = _mm256_loadu_si256((const __m256i*)&acc->coeffs[2][2][i+j]);
         __m256i prod_22 = _mm256_mullo_epi16(a_22, b_22);
         acc_22 = _mm256_add_epi16(acc_22, prod_22);
-        _mm256_storeu_si256((__m256i*)&acc[2][2][i+j], acc_22);
+        _mm256_storeu_si256((__m256i*)&acc->coeffs[2][2][i+j], acc_22);
             }
     }
 }
 
 void poly_TC_interpolate(
     poly *r,
-    const uint16_t acc[3][3][N_SM_16_RES])
+    const poly_tc_acc *acc)
 {
     size_t i;
 
@@ -310,17 +310,17 @@ void poly_TC_interpolate(
     __m256i r0, r1, r2;
     __m256i old_w_i, old_w_i32, old_w_i64;
     for (i = 0; i < N_SM_16_RES; i+=16) {
-        acc00 = _mm256_loadu_si256((const __m256i*)&acc[0][0][i]);
-        acc01 = _mm256_loadu_si256((const __m256i*)&acc[0][1][i]);
-        acc02 = _mm256_loadu_si256((const __m256i*)&acc[0][2][i]);
+        acc00 = _mm256_loadu_si256((const __m256i*)&acc->coeffs[0][0][i]);
+        acc01 = _mm256_loadu_si256((const __m256i*)&acc->coeffs[0][1][i]);
+        acc02 = _mm256_loadu_si256((const __m256i*)&acc->coeffs[0][2][i]);
 
-        acc10 = _mm256_loadu_si256((const __m256i*)&acc[1][0][i]);
-        acc11 = _mm256_loadu_si256((const __m256i*)&acc[1][1][i]);
-        acc12 = _mm256_loadu_si256((const __m256i*)&acc[1][2][i]);
+        acc10 = _mm256_loadu_si256((const __m256i*)&acc->coeffs[1][0][i]);
+        acc11 = _mm256_loadu_si256((const __m256i*)&acc->coeffs[1][1][i]);
+        acc12 = _mm256_loadu_si256((const __m256i*)&acc->coeffs[1][2][i]);
 
-        acc20 = _mm256_loadu_si256((const __m256i*)&acc[2][0][i]);
-        acc21 = _mm256_loadu_si256((const __m256i*)&acc[2][1][i]);
-        acc22 = _mm256_loadu_si256((const __m256i*)&acc[2][2][i]);
+        acc20 = _mm256_loadu_si256((const __m256i*)&acc->coeffs[2][0][i]);
+        acc21 = _mm256_loadu_si256((const __m256i*)&acc->coeffs[2][1][i]);
+        acc22 = _mm256_loadu_si256((const __m256i*)&acc->coeffs[2][2][i]);
 
         r0 = _mm256_sub_epi16(_mm256_sub_epi16(acc01, acc00), acc02);
         r1 = _mm256_sub_epi16(_mm256_sub_epi16(acc11, acc10), acc12);
