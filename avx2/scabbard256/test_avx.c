@@ -45,7 +45,6 @@ int test_kem_cca()
 	unsigned char *nonce;
 	// DRNG_ctx for generating seed
 	DRNG_ctx drng_seed;
-	unsigned char *seed;
 
 	uint64_t i, j, repeat;
 	repeat=1000;
@@ -63,7 +62,6 @@ int test_kem_cca()
 	ss_len_bytes = kem_get_ss_len_bytes();
 	ct_len_bytes = kem_get_ct_len_bytes();
 
-	time_t t;
    	// Intializes random number generator
    	nonce = (unsigned char *)calloc(SEED_LEN_BYTES, sizeof(unsigned char));
 	for (int i = 0; i < SEED_LEN_BYTES / 4; i++)

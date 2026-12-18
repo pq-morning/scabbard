@@ -18,12 +18,10 @@ int main(void)
 {
   size_t i;
 
-  unsigned char *nonce;
 	// DRNG_ctx for generating seed
 	DRNG_ctx drng_seed;
   unsigned char *seed, *ss, *ss1, *ct, *pk, *sk;
 	unsigned long long pk_len_bytes, sk_len_bytes, ss_len_bytes, ct_len_bytes;
-	int rtn;
 
   pk_len_bytes = kem_get_pk_len_bytes();
 	sk_len_bytes = kem_get_sk_len_bytes();

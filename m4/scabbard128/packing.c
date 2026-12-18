@@ -50,7 +50,6 @@ void pack_ciphertext(
     const polyvec *u, 
     const poly *v)
 {
-    size_t i;
 
     polyvec_modp_tobytes(ct, u);
     poly_m_tobytes(ct + SCABBARD_POLYVECCOMPRESSEDBYTES, v);
