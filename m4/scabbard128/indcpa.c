@@ -36,7 +36,7 @@ void indcpa_enc(
     poly_frommsg(&m, msg);
     gen_s_packed(skpv, r);
 
-    matrix_vector_mul_tobytes(ct, pk + SCABBARD_POLYVECCOMPRESSEDBYTES, skpv, 0, 0);
+    matrix_vector_mul_tobytes(ct, pk + SCABBARD_POLYVECCOMPRESSEDBYTES, skpv, 0, h1);
 
     inner_prod_packed(&v, pk, skpv);
     for (i = 0; i < SCABBARD_N; i++) {
@@ -69,7 +69,7 @@ uint8_t indcpa_enc_cmp(
         pk + SCABBARD_POLYVECCOMPRESSEDBYTES,
         skpv,
         0,
-        0);
+        h1);
 
     inner_prod_packed(&v, pk, skpv);
     for (i = 0; i < SCABBARD_N; i++) {

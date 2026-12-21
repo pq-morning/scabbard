@@ -63,7 +63,7 @@ void indcpa_enc(
     /* rounding */
     for (i = 0; i < SCABBARD_L; i++) {
         for (j = 0; j < SCABBARD_N; j++) {
-            u.vec[i].coeffs[j] = (u.vec[i].coeffs[j]) & SCABBARD_Q;
+            u.vec[i].coeffs[j] = (u.vec[i].coeffs[j] + h1) & SCABBARD_Q;
             u.vec[i].coeffs[j] = (u.vec[i].coeffs[j] >> (SCABBARD_EQ - SCABBARD_EP));
         }
     }

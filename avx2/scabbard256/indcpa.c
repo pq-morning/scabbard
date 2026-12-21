@@ -116,45 +116,54 @@ void indcpa_enc(
     __m256i v_p  = _mm256_set1_epi16(SCABBARD_P);
     const int shift_amt = SCABBARD_EQ - SCABBARD_EP;
     const int shift_amt_enc = SCABBARD_EQ - (SCABBARD_ET + SCABBARD_B);
+    const __m256i v_h1 = _mm256_set1_epi16(h1);
     __m256i u_coeffs;
 
     for(i = 0; i < SCABBARD_L; i++){
         u_coeffs = _mm256_loadu_si256((__m256i*)&u.vec[i].coeffs[0]);
+        u_coeffs = _mm256_add_epi16(u_coeffs, v_h1);
         u_coeffs = _mm256_and_si256(u_coeffs, v_q);
         u_coeffs = _mm256_srli_epi16(u_coeffs, shift_amt);
         _mm256_storeu_si256((__m256i*)&u.vec[i].coeffs[0], u_coeffs);
 
         u_coeffs = _mm256_loadu_si256((__m256i*)&u.vec[i].coeffs[16]);
+        u_coeffs = _mm256_add_epi16(u_coeffs, v_h1);
         u_coeffs = _mm256_and_si256(u_coeffs, v_q);
         u_coeffs = _mm256_srli_epi16(u_coeffs, shift_amt);
         _mm256_storeu_si256((__m256i*)&u.vec[i].coeffs[16], u_coeffs);
 
         u_coeffs = _mm256_loadu_si256((__m256i*)&u.vec[i].coeffs[32]);
+        u_coeffs = _mm256_add_epi16(u_coeffs, v_h1);
         u_coeffs = _mm256_and_si256(u_coeffs, v_q);
         u_coeffs = _mm256_srli_epi16(u_coeffs, shift_amt);
         _mm256_storeu_si256((__m256i*)&u.vec[i].coeffs[32], u_coeffs);
 
         u_coeffs = _mm256_loadu_si256((__m256i*)&u.vec[i].coeffs[48]);
+        u_coeffs = _mm256_add_epi16(u_coeffs, v_h1);
         u_coeffs = _mm256_and_si256(u_coeffs, v_q);
         u_coeffs = _mm256_srli_epi16(u_coeffs, shift_amt);
         _mm256_storeu_si256((__m256i*)&u.vec[i].coeffs[48], u_coeffs);
 
         u_coeffs = _mm256_loadu_si256((__m256i*)&u.vec[i].coeffs[64]);
+        u_coeffs = _mm256_add_epi16(u_coeffs, v_h1);
         u_coeffs = _mm256_and_si256(u_coeffs, v_q);
         u_coeffs = _mm256_srli_epi16(u_coeffs, shift_amt);
         _mm256_storeu_si256((__m256i*)&u.vec[i].coeffs[64], u_coeffs);
 
         u_coeffs = _mm256_loadu_si256((__m256i*)&u.vec[i].coeffs[80]);
+        u_coeffs = _mm256_add_epi16(u_coeffs, v_h1);
         u_coeffs = _mm256_and_si256(u_coeffs, v_q);
         u_coeffs = _mm256_srli_epi16(u_coeffs, shift_amt);
         _mm256_storeu_si256((__m256i*)&u.vec[i].coeffs[80], u_coeffs);
 
         u_coeffs = _mm256_loadu_si256((__m256i*)&u.vec[i].coeffs[96]);
+        u_coeffs = _mm256_add_epi16(u_coeffs, v_h1);
         u_coeffs = _mm256_and_si256(u_coeffs, v_q);
         u_coeffs = _mm256_srli_epi16(u_coeffs, shift_amt);
         _mm256_storeu_si256((__m256i*)&u.vec[i].coeffs[96], u_coeffs);
 
         u_coeffs = _mm256_loadu_si256((__m256i*)&u.vec[i].coeffs[112]);
+        u_coeffs = _mm256_add_epi16(u_coeffs, v_h1);
         u_coeffs = _mm256_and_si256(u_coeffs, v_q);
         u_coeffs = _mm256_srli_epi16(u_coeffs, shift_amt);
         _mm256_storeu_si256((__m256i*)&u.vec[i].coeffs[112], u_coeffs);
