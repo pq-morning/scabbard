@@ -15,9 +15,9 @@ void poly_modq_frombytes(
 
     for (i = 0; i < SCABBARD_N / 4; i++) {
         r->coeffs[4 * i + 0] = ((buf[7 * i + 0] & 0xff) | ((buf[7 * i + 1] & 0x3f) << 8)) & 0x3fff;
-		r->coeffs[4 * i + 1] = (((buf[7 * i + 1] >> 6) & 0x03) | (((buf[7 * i + 2] & 0xff) << 2) & 0xff) | (((buf[7 * i + 3] & 0xf) << 10) & 0x0f)) & 0x3fff;
-        r->coeffs[4 * i + 2] = (((buf[7 * i + 3] >> 4) & 0x0F) | (((buf[7 * i + 4] & 0xff) << 4) & 0xff) | (((buf[7 * i + 5] & 0x3) << 12) & 0x03)) & 0x3fff;
-        r->coeffs[4 * i + 3] = (((buf[7 * i + 5] >> 2) & 0x3F) | (((buf[7 * i + 6] & 0xff) << 6) & 0xff)) & 0x3fff;
+		r->coeffs[4 * i + 1] = (((buf[7 * i + 1] >> 6) & 0x03) | ((buf[7 * i + 2] & 0xff) << 2) | ((buf[7 * i + 3] & 0x0f) << 10)) & 0x3fff;
+        r->coeffs[4 * i + 2] = (((buf[7 * i + 3] >> 4) & 0x0F) | ((buf[7 * i + 4] & 0xff) << 4) | ((buf[7 * i + 5] & 0x03) << 12)) & 0x3fff;
+        r->coeffs[4 * i + 3] = (((buf[7 * i + 5] >> 2) & 0x3F) | ((buf[7 * i + 6] & 0xff) << 6)) & 0x3fff;
     }
 }
 
