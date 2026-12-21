@@ -195,15 +195,15 @@ void poly_TC_pointwise_acc(
 
     for (i = 0; i < N_SM_16; i++) {
         for (j = 0; j < N_SM_16; j++) {
-            acc->coeffs[0][0][i + j] += a_weighted->coeffs[0][0][i] * b_weighted->coeffs[0][0][j];
-            acc->coeffs[0][1][i + j] += a_weighted->coeffs[0][1][i] * b_weighted->coeffs[0][1][j];
-            acc->coeffs[0][2][i + j] += a_weighted->coeffs[0][2][i] * b_weighted->coeffs[0][2][j];
-            acc->coeffs[1][0][i + j] += a_weighted->coeffs[1][0][i] * b_weighted->coeffs[1][0][j];
-            acc->coeffs[1][1][i + j] += a_weighted->coeffs[1][1][i] * b_weighted->coeffs[1][1][j];  
-            acc->coeffs[1][2][i + j] += a_weighted->coeffs[1][2][i] * b_weighted->coeffs[1][2][j];
-            acc->coeffs[2][0][i + j] += a_weighted->coeffs[2][0][i] * b_weighted->coeffs[2][0][j];
-            acc->coeffs[2][1][i + j] += a_weighted->coeffs[2][1][i] * b_weighted->coeffs[2][1][j];  
-            acc->coeffs[2][2][i + j] += a_weighted->coeffs[2][2][i] * b_weighted->coeffs[2][2][j];
+            acc->coeffs[0][0][i + j] += (uint32_t)a_weighted->coeffs[0][0][i] * b_weighted->coeffs[0][0][j];
+            acc->coeffs[0][1][i + j] += (uint32_t)a_weighted->coeffs[0][1][i] * b_weighted->coeffs[0][1][j];
+            acc->coeffs[0][2][i + j] += (uint32_t)a_weighted->coeffs[0][2][i] * b_weighted->coeffs[0][2][j];
+            acc->coeffs[1][0][i + j] += (uint32_t)a_weighted->coeffs[1][0][i] * b_weighted->coeffs[1][0][j];
+            acc->coeffs[1][1][i + j] += (uint32_t)a_weighted->coeffs[1][1][i] * b_weighted->coeffs[1][1][j];  
+            acc->coeffs[1][2][i + j] += (uint32_t)a_weighted->coeffs[1][2][i] * b_weighted->coeffs[1][2][j];
+            acc->coeffs[2][0][i + j] += (uint32_t)a_weighted->coeffs[2][0][i] * b_weighted->coeffs[2][0][j];
+            acc->coeffs[2][1][i + j] += (uint32_t)a_weighted->coeffs[2][1][i] * b_weighted->coeffs[2][1][j];  
+            acc->coeffs[2][2][i + j] += (uint32_t)a_weighted->coeffs[2][2][i] * b_weighted->coeffs[2][2][j];
         }
     }
 }
