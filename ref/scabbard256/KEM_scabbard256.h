@@ -20,6 +20,9 @@ other purposes.
 // Only letters, numbers, '-' or '_' are permitted
 #define ALGORITHM_INSTANCE "scabbard256"
 
+// Error code returned by kem_enc/kem_dec if a key or ciphertext length is wrong
+#define KEM_ERR_INVALID_LENGTH (-2)
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -58,7 +61,8 @@ extern "C"
 	/// @param[out] ss_len_bytes Byte length of the shared secret key
 	/// @param[out] ct Ciphertext
 	/// @param[out] ct_len_bytes Byte length of the ciphertext
-	/// @return If run successfully, return 0; otherwise, return a self-defined negative (-1 to -99) error code
+	/// @return If run successfully, return 0; otherwise, return a self-defined negative (-1 to -99) error code:
+	///         KEM_ERR_INVALID_LENGTH if pk_len_bytes is wrong (nothing is written)
 	int kem_enc(
 		unsigned char *pk, unsigned long long pk_len_bytes,
 		unsigned char *ss, unsigned long long *ss_len_bytes,
@@ -71,7 +75,8 @@ extern "C"
 	/// @param[in] ct_len_bytes Byte length of the ciphertext
 	/// @param[out] ss Shared secret key
 	/// @param[out] ss_len_bytes Byte length of the shared secret key
-	/// @return If decapsulation successfully, return 0; if decapsulation unsuccessfully, return -1; otherwise, return a self-defined negative (-2 to -99) error code
+	/// @return If decapsulation successfully, return 0; if decapsulation unsuccessfully, return -1; otherwise, return a self-defined negative (-2 to -99) error code:
+	///         KEM_ERR_INVALID_LENGTH if sk_len_bytes or ct_len_bytes is wrong (ss is filled with random bytes)
 	int kem_dec(
 		unsigned char *sk, unsigned long long sk_len_bytes,
 		unsigned char *ct, unsigned long long ct_len_bytes,
