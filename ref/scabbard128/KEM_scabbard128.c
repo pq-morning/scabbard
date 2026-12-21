@@ -73,6 +73,9 @@ int kem_enc(
 	uint8_t buf[2 * SCABBARD_SYMBYTES]; /* random message + H(pk)*/
   	uint8_t kr[2 * SCABBARD_SYMBYTES]; /* Will contain key, random coins */
 
+	if (pk_len_bytes != SCABBARD_PUBLICKEYBYTES)
+		return KEM_ERR_INVALID_LENGTH;
+
 	*ss_len_bytes = kem_get_ss_len_bytes();
 	*ct_len_bytes = kem_get_ct_len_bytes();
 
@@ -81,7 +84,7 @@ int kem_enc(
 	pseudoXOF(SCABBARD_SYMBYTES * 8, buf, SCABBARD_SYMBYTES * 8, buf); /* Don't release system RNG output */
 
 	/* buf[32:63] <- H(pk) */
-	pseudoXOF(SCABBARD_SYMBYTES * 8, pk, pk_len_bytes * 8, buf + SCABBARD_SYMBYTES);
+	pseudoXOF(SCABBARD_SYMBYTES * 8, pk, SCABBARD_PUBLICKEYBYTES * 8, buf + SCABBARD_SYMBYTES);
 
 	/* buf[0:63] <- H(m' || H(pk))*/
 	pseudoXOF(2 * SCABBARD_SYMBYTES * 8, buf, 2 * SCABBARD_SYMBYTES * 8, kr);
@@ -113,19 +116,25 @@ int kem_dec(
 
 	*ss_len_bytes = kem_get_ss_len_bytes();
 
+	if (sk_len_bytes != SCABBARD_SECRETKEYBYTES || ct_len_bytes != SCABBARD_CIPHERTEXTBYTES) {
+		/* wrong input length: do not decapsulate; ss is unpredictable */
+		get_random_number(&drng_algorithm, ss, SCABBARD_SSBYTES * 8);
+		return KEM_ERR_INVALID_LENGTH;
+	}
+
 	indcpa_dec(buf, ct, sk);
 	for(i = 0; i < SCABBARD_SYMBYTES; i++)
-		buf[SCABBARD_SYMBYTES + i] = sk[sk_len_bytes - 2 * SCABBARD_SYMBYTES + i]; 
+		buf[SCABBARD_SYMBYTES + i] = sk[SCABBARD_SECRETKEYBYTES - 2 * SCABBARD_SYMBYTES + i]; 
 	
 	pseudoXOF(2 * SCABBARD_SYMBYTES * 8, buf, 2 * SCABBARD_SYMBYTES * 8, kr);
 
 	indcpa_enc(cmp, buf, pk, kr + SCABBARD_SYMBYTES);
 
-	fail = verify(ct, cmp, ct_len_bytes);
+	fail = verify(ct, cmp, SCABBARD_CIPHERTEXTBYTES);
 
 	/* kr[32:63] <- H(ct) */
-	pseudoXOF(SCABBARD_SYMBYTES * 8, ct, ct_len_bytes * 8, kr + SCABBARD_SYMBYTES);
-	cmov(kr, sk + sk_len_bytes - SCABBARD_SYMBYTES, SCABBARD_SYMBYTES, fail);
+	pseudoXOF(SCABBARD_SYMBYTES * 8, ct, SCABBARD_CIPHERTEXTBYTES * 8, kr + SCABBARD_SYMBYTES);
+	cmov(kr, sk + SCABBARD_SECRETKEYBYTES - SCABBARD_SYMBYTES, SCABBARD_SYMBYTES, fail);
 	pseudoXOF(*ss_len_bytes * 8, kr, 2 * SCABBARD_SYMBYTES * 8, ss);
 
 	return 0;
